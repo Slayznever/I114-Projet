@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
@@ -12,26 +13,32 @@ namespace P_114_couteau_suisse_lucapardo
     {
         static void Main(string[] args)
         {
-            ShowMenu();
-            Console.ReadLine();
-        }
-
-        static void ShowMenu() 
-        {
-            Console.WriteLine("Veuillez choisir votre partie du couteau");
-            Console.WriteLine("[1]: Conversion morse");
-            Console.WriteLine("[2]: Conversion bases");
-            Console.WriteLine("[3]: A venir");
-            Console.WriteLine("[0]: Quitter");
-            Console.Write("Votre choix: ");
-            string choix = Console.ReadLine();
-            switch (choix) 
+            
+            bool continuer = true;
+            while (continuer)
             {
-                case "1": Console.Clear(); CaracterBeep(ConvertionMorse()); break;
-                case "2": Console.Clear(); ConvertionBases(); break;
-                case "0": Environment.Exit(0); break;
-                default: Console.WriteLine("Veuillez réessayer"); Thread.Sleep(500); Console.Clear(); ShowMenu(); break;
+                Console.Clear();
+                Console.WriteLine("Veuillez choisir votre partie du couteau");
+                Console.WriteLine("[1]: Conversion morse");
+                Console.WriteLine("[2]: Conversion bases");
+                Console.WriteLine("[3]: A venir");
+                Console.WriteLine("[0]: Quitter");
+                Console.Write("Votre choix: ");
 
+                string choix = Console.ReadLine();
+                switch (choix)
+                {
+                    case "1": Console.Clear(); CaracterBeep(ConvertionMorse()); break;
+                    case "2": Console.Clear(); ConvertionBases(); break;
+                    case "0": Environment.Exit(0); break;
+                    default: Console.WriteLine("Veuillez réessayer"); Thread.Sleep(500); Console.Clear(); break;
+
+                }
+                if (continuer)
+                {
+                    Console.WriteLine("\nAppuyez sur une touche pour revenir au menu...");
+                    Console.ReadKey();
+                }
             }
         }
         static string ConvertionMorse() 
@@ -124,13 +131,26 @@ namespace P_114_couteau_suisse_lucapardo
                             string valeur = Console.ReadLine();
                             int resultat = 0;
                             int puissance = 0;
-                            for (int i = valeur.Length - 1; i >= 0; i--)
+                            bool erreur = false;
+                            foreach (char c in valeur)
                             {
-                                int bit = valeur[i] - '0';
-                                resultat += bit * (int)Math.Pow(2, puissance);
-                                puissance++;
+                                if (c != '0' && c != '1') 
+                                {
+                                        Console.Write("Le nombre ne doit contenir que des 0 et des 1.");
+                                        erreur = true;
+                                        
+                                }
                             }
-                            Console.WriteLine("Résultat en base 10 : " + resultat);
+                            if (erreur == false) 
+                            {
+                                for (int i = valeur.Length - 1; i >= 0; i--)
+                                {
+                                    int bit = valeur[i] - '0';
+                                    resultat += bit * (int)Math.Pow(2, puissance);
+                                    puissance++;
+                                }
+                                Console.WriteLine("Résultat en base 10 : " + resultat);
+                            }
                             break;
                         }
                     case "2":
@@ -155,13 +175,13 @@ namespace P_114_couteau_suisse_lucapardo
                             for (int i = 0; i < valeur.Length; i++)
                             {
                                     char chiffre = valeur[i];
-                                    int nombre;
+                                    int nombre = 0;
 
                                 if (chiffre >= '0' && chiffre <= '9')
                                 {
                                         nombre = chiffre - '0';
                                 }
-                                else 
+                                else if(chiffre >= 'A' && chiffre <= 'F') 
                                 { 
                                     nombre = chiffre - 'A' + 10;
                                 }
@@ -169,34 +189,80 @@ namespace P_114_couteau_suisse_lucapardo
                             }
 
                         Console.WriteLine("Résultat en base 10 : " + resultat);
-                            break;
+                        break;
                         }
                     case "4":
                         {
+
                             Console.Write("Veuillez saisir une valeur en base 10 : ");
+                            int valeur = int.Parse(Console.ReadLine());
                             string resultat = "";
-
-
+                            while (valeur > 0)
+                            {
+                                int reste = valeur % 16;
+                                if (reste < 10)
+                                {
+                                    resultat = reste + resultat;
+                                }
+                                else
+                                {
+                                    resultat = (char)('A' + reste - 10) + resultat;
+                                }
+                                valeur = valeur / 16;
+                            }
                             Console.WriteLine("Résultat en base 16 : " + resultat);
                             break;
                         }
                     case "5":
+                    {
+                        Console.Write("Veuillez saisir une valeur en base 8 : ");
+                        string valeur = Console.ReadLine();
+                        string resultat = "";
+                        string resultatTrim = "";
+                        for (int i = 0; i < valeur.Length; i++)
                         {
-                            Console.Write("Veuillez saisir une valeur en base 8 : ");
-                            string valeur = Console.ReadLine();
-                            string resultatBinaire = "";
-
-                            Console.WriteLine("Résultat en base 2 : " + resultatBinaire);
-                            break;
+                            int chiffre = valeur[i] - '0';
+                            string binaire = "";
+                            while (chiffre > 0)
+                            {
+                                int reste = chiffre % 2;
+                                binaire = reste + binaire;
+                                chiffre = chiffre / 2;
+                            }
+                            binaire = binaire.PadLeft(3, '0');
+                            resultat += binaire;
+                            resultatTrim = resultat.TrimStart('0');
                         }
+                        Console.WriteLine("Résultat en base 2 : " + resultatTrim);
+                        break;
+                        
+                    }
                     case "6":
                         {
                             Console.Write("Veuillez saisir une valeur en base 2 : ");
                             string valeur = Console.ReadLine();
-                            string resultatOctal = "";
-                            Console.WriteLine("Résultat en base 8 : " + resultatOctal);
-                            break;
-                        }
+                            foreach (char c in valeur)
+                            {
+                                if (c != '0' && c != '1')
+                                    throw new ArgumentException("Le nombre ne doit contenir que des 0 et des 1.");
+                            }
+                            valeur = valeur.TrimStart('0');
+
+                            int bitsrestant = valeur.Length % 3;
+                            if (bitsrestant != 0)
+                            {
+                                valeur = valeur.PadLeft(valeur.Length + (3 - bitsrestant), '0');
+                            }
+                            string octal = "";
+                            for (int i = 0; i < valeur.Length; i += 3)
+                            {
+                                string group = valeur.Substring(i, 3);
+                                int value = (group[0] - '0') * 4 + (group[1] - '0') * 2 + (group[2] - '0') * 1;
+                                octal += value.ToString();
+                            }
+                            Console.WriteLine("Résultat en base 8 : " + octal);
+                                break;
+                            }
                     default:
                         Console.WriteLine("Choix invalide, veuillez réessayer."); Thread.Sleep(500); Console.Clear(); ConvertionBases(); break;
                 }
