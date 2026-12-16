@@ -2,15 +2,28 @@
 20 min: création du repo GitHub
 20 min: création du planning
 20 min: création du structurogramme
-60 min: regler problème avec github et repo local.
+60 min: régler problème avec github et repo local.
 
 18.11.2026
-80 min: Code de la premiere fonctionnalitée
-30 min: structurogramme deuxième fonctionalitée
-25 min: Debut code deuxième fonctionalitée
+80 min: Code de la premiere fonctionnalité
+30 min: structurogramme deuxième fonctionnalité
+25 min: Début code deuxième fonctionnalité
 
 25.11.2026
 50 min: Feuille d'aide Test 1
-40 min: Première convertion (binaire à décimal)
-30 min: Deuxième convertion (décimal à binaire)
-45 min: Troisième convertion (décimal à hexadécimal)
+40 min: Première conversion (binaire à décimal)
+30 min: Deuxième conversion (décimal à binaire)
+45 min: Troisième conversion (décimal à hexadécimal)
+
+02.12.2026
+50 min: Quatrième conversion (hexadécimal à décimal)
+40 min: Cinquième conversion (Octal à binaire)
+45 min: Sixième conversion (Binaire à Octal)
+
+09.12.2026
+1h: Ajout fonctionnalité Encodage
+1h15 min: Ajout fonctionnalité Décodage
+
+16.12.2026
+1h: Amélioration code Stéganographie (ajustements + erreurs)
+1h 15 min: Erreur gérées sur la partie conversion bases.

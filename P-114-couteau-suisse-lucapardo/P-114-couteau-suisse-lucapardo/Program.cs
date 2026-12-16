@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
@@ -13,7 +14,7 @@ namespace P_114_couteau_suisse_lucapardo
     {
         static void Main(string[] args)
         {
-            
+            Console.OutputEncoding = Encoding.UTF8;
             bool continuer = true;
             while (continuer)
             {
@@ -21,7 +22,7 @@ namespace P_114_couteau_suisse_lucapardo
                 Console.WriteLine("Veuillez choisir votre partie du couteau");
                 Console.WriteLine("[1]: Conversion morse");
                 Console.WriteLine("[2]: Conversion bases");
-                Console.WriteLine("[3]: A venir");
+                Console.WriteLine("[3]: Stéganographie");
                 Console.WriteLine("[0]: Quitter");
                 Console.Write("Votre choix: ");
 
@@ -30,6 +31,16 @@ namespace P_114_couteau_suisse_lucapardo
                 {
                     case "1": Console.Clear(); CaracterBeep(ConvertionMorse()); break;
                     case "2": Console.Clear(); ConvertionBases(); break;
+                    case "3": Console.Clear();
+                        Console.Write("[1]: Encoder" + "\n[2]: Decoder" + "\nVotre choix: ");
+                        string choixStegano = Console.ReadLine();
+                        switch (choixStegano) 
+                        {
+                            case "1": Console.Clear();EncodeMessage();break;
+                            case "2": Console.Clear();DecodageMessage();break;
+                        }
+                        break;
+
                     case "0": Environment.Exit(0); break;
                     default: Console.WriteLine("Veuillez réessayer"); Thread.Sleep(500); Console.Clear(); break;
 
@@ -136,7 +147,7 @@ namespace P_114_couteau_suisse_lucapardo
                             {
                                 if (c != '0' && c != '1') 
                                 {
-                                        Console.Write("Le nombre ne doit contenir que des 0 et des 1.");
+                                        Console.Write($"Le nombre ne doit contenir que des 0 et des 1 (ERREUR -> {c}).\n");
                                         erreur = true;
                                         
                                 }
@@ -153,21 +164,25 @@ namespace P_114_couteau_suisse_lucapardo
                             }
                             break;
                         }
-                    case "2":
+                case "2":
+                    {
+                        int valeur;
+                        Console.Write("Veuillez saisir une valeur en base 10 : ");
+                        while (!int.TryParse(Console.ReadLine(), out valeur) || valeur < 0)
                         {
-                            Console.Write("Veuillez saisir une valeur en base 10 : ");
-                            int valeur = int.Parse(Console.ReadLine());
-                            string resultat = "";
-                            while (valeur > 0)
-                            {
-                                int reste = valeur % 2;
-                                resultat = reste + resultat;
-                                valeur = valeur / 2;
-                            }
-                        Console.WriteLine("Résultat en base 2 : " + resultat);
-                            break;
+                            Console.Write("ERREUR -> Veuillez entrer un nombre entier positif : ");
                         }
-                    case "3":
+                        string resultat = "";
+                        while (valeur > 0)
+                        {
+                            int reste = valeur % 2;
+                            resultat = reste + resultat;
+                            valeur = valeur / 2;
+                        }
+                        Console.WriteLine("Résultat en base 2 : " + resultat);
+                        break;
+                    }
+                case "3":
                         {
                             Console.Write("Veuillez saisir une valeur en base 16 : ");
                             string valeur = Console.ReadLine().ToUpper();
@@ -176,7 +191,7 @@ namespace P_114_couteau_suisse_lucapardo
                             {
                                     char chiffre = valeur[i];
                                     int nombre = 0;
-
+                                
                                 if (chiffre >= '0' && chiffre <= '9')
                                 {
                                         nombre = chiffre - '0';
@@ -221,19 +236,31 @@ namespace P_114_couteau_suisse_lucapardo
                         string resultatTrim = "";
                         for (int i = 0; i < valeur.Length; i++)
                         {
-                            int chiffre = valeur[i] - '0';
-                            string binaire = "";
-                            while (chiffre > 0)
+                            bool erreur = false;
+                            foreach (char c in valeur)
                             {
-                                int reste = chiffre % 2;
-                                binaire = reste + binaire;
-                                chiffre = chiffre / 2;
+                                if (c < '0' || c > '7')
+                                {
+                                    Console.Write($"Le nombre ne doit contenir que des valeur entre 0 et 7 (ERREUR -> {c}).\n");
+                                    erreur = true;
+                                }
                             }
-                            binaire = binaire.PadLeft(3, '0');
-                            resultat += binaire;
-                            resultatTrim = resultat.TrimStart('0');
+                            if (erreur == false)
+                            {
+                                int chiffre = valeur[i] - '0';
+                                string binaire = "";
+                                while (chiffre > 0)
+                                {
+                                    int reste = chiffre % 2;
+                                    binaire = reste + binaire;
+                                    chiffre = chiffre / 2;
+                                }
+                                binaire = binaire.PadLeft(3, '0');
+                                resultat += binaire;
+                                resultatTrim = resultat.TrimStart('0');
+                                Console.WriteLine("Résultat en base 2 : " + resultatTrim);  
+                            }
                         }
-                        Console.WriteLine("Résultat en base 2 : " + resultatTrim);
                         break;
                         
                     }
@@ -267,6 +294,199 @@ namespace P_114_couteau_suisse_lucapardo
                         Console.WriteLine("Choix invalide, veuillez réessayer."); Thread.Sleep(500); Console.Clear(); ConvertionBases(); break;
                 }
         }
+
+
+        static void EncodeMessage()
+        {
+            string POINT = "\u200B";
+            string TIRET = "\u200C";
+            string SEPARATEUR = "\u2060";
+            string ESPACE = "\u200E";
+
+            Console.Write("Veuillez entrer le texte porteur : ");
+            string textePorteur = Console.ReadLine().ToUpper();
+
+            Console.Write("Veuillez saisir votre message secret : ");
+            string messageSecret = Console.ReadLine().ToUpper();
+
+            if (textePorteur == "")
+            {
+                Console.WriteLine("Le texte doit être rempli.");
+                return;
+            }
+
+            string messageEncode = "";
+
+            foreach (char lettre in messageSecret)
+            {
+                string code = "";
+
+                switch (lettre)
+                {
+                    case 'A': code = POINT + TIRET; break;
+                    case 'B': code = TIRET + POINT + POINT + POINT; break;
+                    case 'C': code = TIRET + POINT + TIRET + POINT; break;
+                    case 'D': code = TIRET + POINT + POINT; break;
+                    case 'E': code = POINT; break;
+                    case 'F': code = POINT + POINT + TIRET + POINT; break;
+                    case 'G': code = TIRET + TIRET + POINT; break;
+                    case 'H': code = POINT + POINT + POINT + POINT; break;
+                    case 'I': code = POINT + POINT; break;
+                    case 'J': code = POINT + TIRET + TIRET + TIRET; break;
+                    case 'K': code = TIRET + POINT + TIRET; break;
+                    case 'L': code = POINT + TIRET + POINT + POINT; break;
+                    case 'M': code = TIRET + TIRET; break;
+                    case 'N': code = TIRET + POINT; break;
+                    case 'O': code = TIRET + TIRET + TIRET; break;
+                    case 'P': code = POINT + TIRET + TIRET + POINT; break;
+                    case 'Q': code = TIRET + TIRET + POINT + TIRET; break;
+                    case 'R': code = POINT + TIRET + POINT; break;
+                    case 'S': code = POINT + POINT + POINT; break;
+                    case 'T': code = TIRET; break;
+                    case 'U': code = POINT + POINT + TIRET; break;
+                    case 'V': code = POINT + POINT + POINT + TIRET; break;
+                    case 'W': code = POINT + TIRET + TIRET; break;
+                    case 'X': code = TIRET + POINT + POINT + TIRET; break;
+                    case 'Y': code = TIRET + POINT + TIRET + TIRET; break;
+                    case 'Z': code = TIRET + TIRET + POINT + POINT; break;
+                    case '0': code = TIRET + TIRET + TIRET + TIRET + TIRET; break;
+                    case '1': code = POINT + TIRET + TIRET + TIRET + TIRET; break;
+                    case '2': code = POINT + POINT + TIRET + TIRET + TIRET; break;
+                    case '3': code = POINT + POINT + POINT + TIRET + TIRET; break;
+                    case '4': code = POINT + POINT + POINT + POINT + TIRET; break;
+                    case '5': code = POINT + POINT + POINT + POINT + POINT; break;
+                    case '6': code = TIRET + POINT + POINT + POINT + POINT; break;
+                    case '7': code = TIRET + TIRET + POINT + POINT + POINT; break;
+                    case '8': code = TIRET + TIRET + TIRET + POINT + POINT; break;
+                    case '9': code = TIRET + TIRET + TIRET + TIRET + POINT; break;
+                    case ' ':messageEncode += ESPACE; continue;
+                    default:Console.WriteLine("Caractère non reconnu: " + lettre); continue;
+                }
+
+                messageEncode += code + SEPARATEUR;
+            }
+
+            string messageFinal = "";
+            int position = 0;
+
+            for (int i = 0; i < textePorteur.Length; i++)
+            {
+                messageFinal += textePorteur[i];
+
+                int nombre = messageEncode.Length / textePorteur.Length;
+
+                for (int j = 0; j < nombre && position < messageEncode.Length; j++)
+                {
+                    messageFinal += messageEncode[position];
+                    position++;
+                }
+            }
+
+            while (position < messageEncode.Length)
+            {
+                messageFinal += messageEncode[position];
+                position++;
+            }
+            string chemin = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+            if (!Directory.Exists(chemin))
+            {
+                Console.WriteLine("Fichier introuvable.");
+                return;
+            }
+
+            Console.WriteLine("\nMessage final:");
+            Console.WriteLine(messageFinal);
+            File.WriteAllText(Path.Combine(chemin, "stégano.txt"), messageFinal);
+
+
+            Console.WriteLine("Le fichier stégano.txt a été créé.");
+        }
+
+
+        static void DecodageMessage()
+        {
+            char POINT = '\u200B';
+            char TIRET = '\u200C';
+            char SEPARATEUR = '\u2060';
+            char ESPACE = '\u200E';
+
+            string chemin = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\\stégano.txt";
+
+            if (!File.Exists(chemin))
+            {
+                Console.WriteLine("Fichier introuvable.");
+                return;
+            }
+
+            string texte = File.ReadAllText(chemin);
+
+            string messageSecret = "";
+            string lettreMorse = "";
+
+            foreach (char caractere in texte)
+            {
+                if (caractere == POINT)
+                {
+                    lettreMorse += ".";
+                }
+                else if (caractere == TIRET)
+                {
+                    lettreMorse += "-";
+                }
+                else if (caractere == SEPARATEUR)
+                {
+                    switch (lettreMorse)
+                    {
+                        case ".-": messageSecret += "A"; break;
+                        case "-...": messageSecret += "B"; break;
+                        case "-.-.": messageSecret += "C"; break;
+                        case "-..": messageSecret += "D"; break;
+                        case ".": messageSecret += "E"; break;
+                        case "..-.": messageSecret += "F"; break;
+                        case "--.": messageSecret += "G"; break;
+                        case "....": messageSecret += "H"; break;
+                        case "..": messageSecret += "I"; break;
+                        case ".---": messageSecret += "J"; break;
+                        case "-.-": messageSecret += "K"; break;
+                        case ".-..": messageSecret += "L"; break;
+                        case "--": messageSecret += "M"; break;
+                        case "-.": messageSecret += "N"; break;
+                        case "---": messageSecret += "O"; break;
+                        case ".--.": messageSecret += "P"; break;
+                        case "--.-": messageSecret += "Q"; break;
+                        case ".-.": messageSecret += "R"; break;
+                        case "...": messageSecret += "S"; break;
+                        case "-": messageSecret += "T"; break;
+                        case "..-": messageSecret += "U"; break;
+                        case "...-": messageSecret += "V"; break;
+                        case ".--": messageSecret += "W"; break;
+                        case "-..-": messageSecret += "X"; break;
+                        case "-.--": messageSecret += "Y"; break;
+                        case "--..": messageSecret += "Z"; break;
+                        case "-----": messageSecret += "0"; break;
+                        case ".----": messageSecret += "1"; break;
+                        case "..---": messageSecret += "2"; break;
+                        case "...--": messageSecret += "3"; break;
+                        case "....-": messageSecret += "4"; break;
+                        case ".....": messageSecret += "5"; break;
+                        case "-....": messageSecret += "6"; break;
+                        case "--...": messageSecret += "7"; break;
+                        case "---..": messageSecret += "8"; break;
+                        case "----.": messageSecret += "9"; break;
+                    }
+                    lettreMorse = "";
+                }
+                else if (caractere == ESPACE)
+                {
+                    messageSecret += " ";
+                }
+            }
+            Console.WriteLine("\nMessage secret décodé:");
+            Console.WriteLine(messageSecret);
+        }
+
+
 
     }
 }
